@@ -15,6 +15,7 @@ import com.valvesoftware.source.R;
 
 public class ExtractAssets
 {
+	public static final String VPK_NAME = "extras_dir.vpk";
 	public static String TAG = "ExtractAssets";
 	static SharedPreferences mPref;
 
@@ -51,16 +52,17 @@ public class ExtractAssets
 	public static void extractAsset( Context context, String asset, Boolean force )
 	{
 		AssetManager am = context.getAssets();
+		String target = context.getFilesDir().getPath() + "/" + asset;
 
 		try
 		{
-			File asset_file = new File( context.getFilesDir().getPath() + "/" + asset );
-
+			File asset_file = new File( target );
 			boolean asset_exists = asset_file.exists();
+
 			if( !force && asset_exists )
 			{
 				// chmod is needed here because newer android may reset file permissions
-				chmod( context.getFilesDir().getPath() + "/" + asset, 0777 );
+				chmod( target, 0777 );
 				return;
 			}
 
@@ -84,14 +86,14 @@ public class ExtractAssets
 			if( asset_exists )
 				asset_file.delete();
 
-			tmp.renameTo( new File( context.getFilesDir().getPath() + "/" + asset ) );
+			tmp.renameTo( new File( target ) );
 		}
 		catch( Exception e )
 		{
-			Log.e( TAG, "Failed to extract vpk: " + e.toString() );
+			Log.e( TAG, "Failed to extract " + asset + ": " + e.toString() );
 		}
 
-		chmod( context.getFilesDir().getPath() + "/" + asset, 0777 );
+		chmod( target, 0777 );
 	}
 
 	public static void extractAssets( Context context )
@@ -101,6 +103,15 @@ public class ExtractAssets
 		chmod( context.getFilesDir().getPath(), 0777 );
 
 		extractVPK( context );
+
+		// Fonts used by vgui2/vgui_surfacelib/linuxfont.cpp on Android.
+		extractAsset( context, "DroidSansFallback.ttf", false );
+		extractAsset( context, "LiberationMono-Regular.ttf", false );
+		extractAsset( context, "dejavusans-boldoblique.ttf", false );
+		extractAsset( context, "dejavusans-bold.ttf", false );
+		extractAsset( context, "dejavusans-oblique.ttf", false );
+		extractAsset( context, "dejavusans.ttf", false );
+		extractAsset( context, "Itim-Regular.otf", false );
 	}
 
 	public static void extractVPK( Context context )
@@ -108,7 +119,6 @@ public class ExtractAssets
 		if( mPref == null )
 			mPref = context.getSharedPreferences( "mod", 0 );
 
-		final String VPK_NAME = context.getString( R.string.vpk_name );
 		final String VPK_CHSM = context.getString( R.string.vpk_checksum );
 
 		Boolean force = !VPK_CHSM.equals( mPref.getString( "vpk_checksum", "" ) );

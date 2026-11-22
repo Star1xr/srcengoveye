@@ -1,221 +1,202 @@
 package me.nillerusr;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-
-import org.libsdl.app.SDLActivity;
-
-import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.text.method.LinkMovementMethod;
+import android.text.util.Linkify;
+import android.util.Log;
 import android.view.View;
-import android.view.Window;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import androidx.annotation.NonNull;
-
 import com.valvesoftware.source.R;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import org.libsdl.app.SDLActivity;
 
-import me.sanyasho.util.SharedUtil;
-import su.xash.fwgslib.CertCheck;
+/* loaded from: classes.dex */
+public class LauncherActivity extends Activity {
+    static EditText EnvEdit = null;
+    public static String PKG_NAME = null;
+    static final int REQUEST_PERMISSIONS = 42;
+    static CheckBox check_updates;
+    static EditText cmdArgs;
+    static EditText res_height;
+    static EditText res_width;
+    static CheckBox useVolumeButtons;
+    public SharedPreferences mPref;
+    public static boolean can_write = true;
+    static EditText GamePath = null;
+    public static final int sdk = Integer.valueOf(Build.VERSION.SDK).intValue();
 
-public class LauncherActivity extends Activity
-{
-	public static String TAG = "LauncherActivity";
+    public void applyPermissions(String[] permissions, int code) {
+        List<String> requestPermissions = new ArrayList<>();
+        for (int i = 0; i < permissions.length; i++) {
+            if (checkSelfPermission(permissions[i]) != 0) {
+                requestPermissions.add(permissions[i]);
+            }
+        }
+        if (!requestPermissions.isEmpty()) {
+            String[] requestPermissionsArray = new String[requestPermissions.size()];
+            for (int i2 = 0; i2 < requestPermissions.size(); i2++) {
+                requestPermissionsArray[i2] = requestPermissions.get(i2);
+            }
+            requestPermissions(requestPermissionsArray, code);
+        }
+    }
 
-	public static String MOD_NAME = "hl2";
-	public static String PKG_NAME;
+    @Override // android.app.Activity
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQUEST_PERMISSIONS && grantResults[0] == -1) {
+            Toast.makeText(this, R.string.srceng_launcher_error_no_permission, 1).show();
+            finish();
+        }
+    }
 
-	static EditText cmdArgs = null, GamePath = null, EnvEdit = null;
-	public SharedPreferences mPref;
+    public static String getDefaultDir() {
+        File dir = Environment.getExternalStorageDirectory();
+        return (dir == null || !dir.exists()) ? "/sdcard/" : dir.getPath();
+    }
 
-	final static int REQUEST_PERMISSIONS = 42;
+    public static String getAndroidDataDir() {
+        String path = getDefaultDir() + "/Android/data/" + PKG_NAME + "/files";
+        File directory = new File(path);
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+        return path;
+    }
 
-	public void applyPermissions( final String[] permissions, final int code )
-	{
-		List< String > requestPermissions = new ArrayList<>();
-		for( String permission : permissions )
-		{
-			if( checkSelfPermission( permission ) != PackageManager.PERMISSION_GRANTED )
-				requestPermissions.add( permission );
-		}
+    public static void changeButtonsStyle(ViewGroup parent) {
+        if (sdk < 21) {
+            for (int i = parent.getChildCount() - 1; i >= 0; i--) {
+                try {
+                    View child = parent.getChildAt(i);
+                    if (child != null) {
+                        if (child instanceof ViewGroup) {
+                            changeButtonsStyle((ViewGroup) child);
+                        } else if (child instanceof Button) {
+                            Button b = (Button) child;
+                            Drawable bg = b.getBackground();
+                            if (bg != null) {
+                                bg.setAlpha(96);
+                            }
+                            b.setTextColor(-1);
+                            b.setTextSize(15.0f);
+                            b.setTypeface(b.getTypeface(), 1);
+                        } else if (child instanceof EditText) {
+                            EditText b2 = (EditText) child;
+                            b2.setBackgroundColor(-14211289);
+                            b2.setTextColor(-1);
+                            b2.setTextSize(15.0f);
+                        }
+                    }
+                } catch (Exception e) {
+                }
+            }
+        }
+    }
 
-		if( !requestPermissions.isEmpty() )
-		{
-			String[] requestPermissionsArray = new String[ requestPermissions.size() ];
-			for( int i = 0; i < requestPermissions.size(); i++ )
-				requestPermissionsArray[ i ] = requestPermissions.get( i );
-			requestPermissions( requestPermissionsArray, code );
-		}
-	}
+    @Override // android.app.Activity
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        PKG_NAME = getApplication().getPackageName();
+        requestWindowFeature(1);
+        if (sdk >= 21) {
+            super.setTheme(android.R.style.Theme_Material);
+        } else {
+            super.setTheme(android.R.style.Theme);
+        }
+        this.mPref = getSharedPreferences("mod", 0);
+        setContentView(R.layout.activity_launcher);
+        cmdArgs = (EditText) findViewById(R.id.edit_cmdline);
+        EnvEdit = (EditText) findViewById(R.id.edit_env);
+        GamePath = (EditText) findViewById(R.id.edit_gamepath);
+        Button button = (Button) findViewById(R.id.button_launch);
+        button.setOnClickListener(new View.OnClickListener() { // from class: me.nillerusr.LauncherActivity.1
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                LauncherActivity.this.startSource(v);
+            }
+        });
+        Button aboutButton = (Button) findViewById(R.id.button_about);
+        aboutButton.setOnClickListener(new View.OnClickListener() { // from class: me.nillerusr.LauncherActivity.2
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                Dialog dialog = new Dialog(LauncherActivity.this);
+                dialog.setTitle(R.string.srceng_launcher_about);
+                ScrollView scroll = new ScrollView(LauncherActivity.this);
+                scroll.setLayoutParams(new LinearLayout.LayoutParams(-1, -1));
+                scroll.setPadding(5, 5, 5, 5);
+                TextView text = new TextView(LauncherActivity.this);
+                text.setText(R.string.srceng_launcher_about_text);
+                text.setLinksClickable(true);
+                text.setTextIsSelectable(true);
+                Linkify.addLinks(text, 3);
+                scroll.addView(text);
+                dialog.setContentView(scroll);
+                dialog.show();
+            }
+        });
+        Button dirButton = (Button) findViewById(R.id.button_gamedir);
+        dirButton.setOnClickListener(new View.OnClickListener() { // from class: me.nillerusr.LauncherActivity.3
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                Intent intent = new Intent(LauncherActivity.this, (Class<?>) DirchActivity.class);
+                intent.addFlags(268435456);
+                LauncherActivity.this.startActivity(intent);
+            }
+        });
+        getResources().getString(R.string.last_commit);
+        cmdArgs.setText(this.mPref.getString("argv", getString(R.string.default_commandline_arguments)));
+        GamePath.setText(this.mPref.getString("gamepath", getDefaultDir() + "/srceng"));
+        EnvEdit.setText(this.mPref.getString("env", getString(R.string.default_env)));
+        changeButtonsStyle((ViewGroup) getWindow().getDecorView());
+        if (sdk >= 23) {
+            applyPermissions(new String[]{"android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.RECORD_AUDIO"}, REQUEST_PERMISSIONS);
+        }
+    }
 
-	public void onRequestPermissionsResult( int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults )
-	{
-		if( requestCode == REQUEST_PERMISSIONS )
-		{
-			if( grantResults[ 0 ] == PackageManager.PERMISSION_DENIED )
-			{
-				Toast.makeText( this, R.string.srceng_launcher_error_no_permission, Toast.LENGTH_LONG ).show();
-				finish();
-			}
-		}
-	}
+    public void saveSettings(SharedPreferences.Editor editor) {
+        String argv = cmdArgs.getText().toString();
+        String gamepath = GamePath.getText().toString();
+        String env = EnvEdit.getText().toString();
+        editor.putString("argv", argv);
+        editor.putString("gamepath", gamepath);
+        editor.putString("env", env);
+        editor.commit();
+    }
 
-	public static String getDefaultDir()
-	{
-		File dir = Environment.getExternalStorageDirectory();
-		if( dir == null || !dir.exists() )
-			return "/sdcard/";
-		return dir.getPath();
-	}
+    public void startSource(View view) {
+        GamePath.getText().toString();
+        SharedPreferences.Editor editor = this.mPref.edit();
+        saveSettings(editor);
+        if (sdk >= 19) {
+            editor.putBoolean("immersive_mode", true);
+        } else {
+            editor.putBoolean("immersive_mode", false);
+        }
+        editor.commit();
+        Intent intent = new Intent(this, (Class<?>) SDLActivity.class);
+        intent.addFlags(268435456);
+        startActivity(intent);
+    }
 
-	public static String getAndroidDataDir()
-	{
-		String path = getDefaultDir() + "/Android/data/" + PKG_NAME + "/files";
-		File directory = new File( path );
-		if( !directory.exists() )
-			directory.mkdirs();
-		return path;
-	}
-
-	public void onCreate( Bundle savedInstanceState )
-	{
-		super.onCreate( savedInstanceState );
-		PKG_NAME = getApplication().getPackageName();
-		requestWindowFeature( Window.FEATURE_NO_TITLE );
-
-		super.setTheme( 0x01030224 );
-
-		mPref = getSharedPreferences( "mod", 0 );
-
-		setContentView( R.layout.activity_launcher );
-
-		cmdArgs = findViewById( R.id.edit_cmdline );
-		EnvEdit = findViewById( R.id.edit_env );
-		GamePath = findViewById( R.id.edit_gamepath );
-
-		Button button = findViewById( R.id.button_launch );
-		button.setOnClickListener( LauncherActivity.this::startSource );
-
-		if( CertCheck.IsDebugBuild() )
-		{
-			TextView debugWarning = findViewById( R.id.internal_debug_build_warning );
-			debugWarning.setVisibility( View.VISIBLE );
-		}
-
-		Button aboutButton = findViewById( R.id.button_about );
-		aboutButton.setOnClickListener( this::aboutEngine );
-
-		Button dirButton = findViewById( R.id.button_gamedir );
-		dirButton.setOnClickListener( v ->
-		{
-			Intent intent = new Intent( LauncherActivity.this, DirchActivity.class );
-			intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
-			startActivity( intent );
-		} );
-
-		cmdArgs.setText( mPref.getString( "argv", getString( R.string.default_commandline_arguments ) ) );
-		EnvEdit.setText( mPref.getString( "env", getString( R.string.default_env ) ) );
-		GamePath.setText( mPref.getString( "gamepath", getDefaultDir() + "/srceng" ) );
-
-		// permissions check
-		applyPermissions( new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO }, REQUEST_PERMISSIONS );
-
-		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
-		boolean isURLEmpty = getResources().getString( R.string.update_url ).isEmpty();
-
-		if( !isCommitEmpty && !isURLEmpty )
-		{
-			UpdateSystem upd = new UpdateSystem( this );
-			upd.execute();
-		}
-	}
-
-	public void aboutEngine( View view )
-	{
-		final Activity a = this;
-		this.runOnUiThread( () ->
-		{
-			final Dialog dialog = new Dialog( a );
-			dialog.requestWindowFeature( Window.FEATURE_NO_TITLE ); // hide the dialog title
-			dialog.setContentView( R.layout.about );
-			dialog.setCancelable( true );
-			dialog.show();
-
-			TextView Links = dialog.findViewById( R.id.about_links );
-			Links.setMovementMethod( LinkMovementMethod.getInstance() );
-
-			dialog.findViewById( R.id.about_button_ok ).setOnClickListener( v -> dialog.cancel() );
-
-		} );
-	}
-
-	public void saveSettings( SharedPreferences.Editor editor )
-	{
-		String argv = SharedUtil.prepareArgv( cmdArgs.getText().toString() );
-		String gamepath = GamePath.getText().toString();
-		String env = EnvEdit.getText().toString();
-
-		editor.putString( "argv", argv );
-		editor.putString( "gamepath", gamepath );
-		editor.putString( "env", env );
-		editor.commit();
-	}
-
-	private Intent prepareIntent( Intent i )
-	{
-		String argv = SharedUtil.prepareArgv( cmdArgs.getText().toString() );
-		i.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
-		saveSettings( mPref.edit() );
-
-		if( argv.length() != 0 )
-			i.putExtra( "argv", argv );
-
-		i.putExtra( "gamedir", MOD_NAME );
-		i.putExtra( "gamelibdir", getApplicationInfo().nativeLibraryDir );
-
-		return i;
-	}
-
-	public void startSource( View view )
-	{
-		String argv = SharedUtil.prepareArgv( cmdArgs.getText().toString() );
-		SharedPreferences.Editor editor = mPref.edit();
-		editor.putString( "argv", argv );
-
-		if( argv.contains( "-game " ) )
-		{
-			new AlertDialog.Builder( this )
-					.setTitle( R.string.srceng_launcher_error )
-					.setMessage( R.string.srceng_game_check )
-					.setPositiveButton( R.string.srceng_launcher_ok, null )
-					.show();
-
-			return;
-		}
-
-		saveSettings( editor );
-
-		Intent intent = new Intent( LauncherActivity.this, SDLActivity.class );
-		intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
-		intent = prepareIntent( intent );
-		startActivity( intent );
-	}
-
-	public void onPause()
-	{
-		saveSettings( mPref.edit() );
-		super.onPause();
-	}
+    @Override // android.app.Activity
+    public void onPause() {
+        Log.v("SRCAPK", "onPause");
+        saveSettings(this.mPref.edit());
+        super.onPause();
+    }
 }

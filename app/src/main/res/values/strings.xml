@@ -13,6 +13,7 @@
 	<string name="srceng_launcher_error_missing_obb_b">files on the path </string>
 	<string name="srceng_launcher_error_no_permission">Without permissions game won\'t work</string>
 	<string name="srceng_launcher_error_find_gameinfo">Couldn\'t find game resources. Did you set the path correctly?</string>
+	<string name="srceng_launcher_error_find_platform">platform directory is missing!</string>
 	<string name="srceng_launcher_error_test_write">Test write failed, all files will be stored in </string>
 
 	<string name="srceng_launcher_command_args">Command-line arguments</string>

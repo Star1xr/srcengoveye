@@ -2,4 +2,6 @@
 <resources>
 	<string name="current_commit" translatable="false"></string>
 	<string name="update_url" translatable="false"></string>
+	<string name="deploy_branch" translatable="false"></string>
+	<string name="last_commit" translatable="false"></string>
 </resources>

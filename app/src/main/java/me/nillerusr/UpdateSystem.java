@@ -1,92 +1,68 @@
 package me.nillerusr;
 
+import android.content.Context;
+import android.content.Intent;
+import android.os.AsyncTask;
+import com.valvesoftware.source.R;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
-import java.nio.charset.StandardCharsets;
 
-import android.content.Context;
-import android.content.Intent;
-import android.os.AsyncTask;
-import android.util.Log;
+/* loaded from: classes.dex */
+public class UpdateSystem extends AsyncTask<String, Integer, String> {
+    private static final String app = "srceng-debug.apk";
+    private static final String git_url = "https://raw.githubusercontent.com/nillerusr/srceng-deploy";
+    String deploy_branch;
+    String last_commit;
+    Context mContext;
 
-import com.valvesoftware.source.R;
+    public UpdateSystem(Context context) {
+        this.mContext = context;
+        this.deploy_branch = context.getResources().getString(R.string.deploy_branch);
+        this.last_commit = context.getResources().getString(R.string.last_commit);
+    }
 
-public class UpdateSystem extends AsyncTask< String, Integer, String >
-{
-	public static String TAG = "UpdateSystem";
-	static String git_url, apk_url;
-	Context mContext;
-	String commit;
+    private static String toString(InputStream inputStream) {
+        try {
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, "UTF-8"));
+            StringBuilder stringBuilder = new StringBuilder();
+            while (true) {
+                String inputLine = bufferedReader.readLine();
+                if (inputLine != null) {
+                    stringBuilder.append(inputLine);
+                } else {
+                    return stringBuilder.toString();
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
+    }
 
-	public UpdateSystem( Context context )
-	{
-		mContext = context; // save application context
-		commit = context.getResources().getString( R.string.current_commit );
+    /* JADX INFO: Access modifiers changed from: protected */
+    @Override // android.os.AsyncTask
+    public String doInBackground(String... params) {
+        try {
+            URL urlObject = new URL("https://raw.githubusercontent.com/nillerusr/srceng-deploy/" + this.deploy_branch + "/version");
+            URLConnection urlConnection = urlObject.openConnection();
+            return toString(urlConnection.getInputStream());
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 
-		git_url = context.getResources().getString( R.string.update_url );
-		apk_url = "http://127.0.0.1/";
-	}
-
-	private static String toString( InputStream inputStream )
-	{
-		String[] update;
-		try
-		{
-			BufferedReader bufferedReader = new BufferedReader( new InputStreamReader( inputStream, StandardCharsets.UTF_8 ) );
-			String inputLine;
-			StringBuilder stringBuilder = new StringBuilder();
-			while( ( inputLine = bufferedReader.readLine() ) != null )
-			{
-				stringBuilder.append( inputLine );
-			}
-			update = stringBuilder.toString().split( ":", 2 );
-
-			apk_url = update[ 1 ]; // url
-			return update[ 0 ]; // commit
-		}
-		catch( Exception ex )
-		{
-			Log.e( TAG, String.format( "Failed to fetch update list! (Exception: %s)", ex ) );
-		}
-
-		return "";
-	}
-
-	@Override
-	protected String doInBackground( String... params )
-	{
-		URL urlObject;
-		URLConnection urlConnection;
-
-		try
-		{
-			urlObject = new URL( git_url );
-			urlConnection = urlObject.openConnection();
-
-			String web_commit = toString( urlConnection.getInputStream() );
-
-			Log.d( TAG, String.format( "%s | %s", web_commit, commit ) );
-
-			return web_commit;
-		}
-		catch( IOException ignored )
-		{
-		}
-
-		return null;
-	}
-
-	protected void onPostExecute( String result )
-	{
-		if( result != null && !result.equals( "" ) && !commit.equals( result ) )
-		{
-			Intent notif = new Intent( mContext, UpdateService.class );
-			notif.putExtra( "url", apk_url );
-			mContext.startService( notif );
-		}
-	}
+    /* JADX INFO: Access modifiers changed from: protected */
+    @Override // android.os.AsyncTask
+    public void onPostExecute(String result) {
+        if (result != null && !result.equals("") && !this.last_commit.equals(result)) {
+            Intent notif = new Intent(this.mContext, (Class<?>) UpdateService.class);
+            notif.putExtra("update_url", "https://raw.githubusercontent.com/nillerusr/srceng-deploy/" + this.deploy_branch + "/" + app);
+            this.mContext.startService(notif);
+        }
+    }
 }

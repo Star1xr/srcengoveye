@@ -9,61 +9,51 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.widget.RemoteViews;
-
 import com.valvesoftware.source.R;
 
-public class UpdateService extends Service
-{
-	public static String TAG = "UpdateService";
-	static boolean service_work = false;
-	NotificationManager nm;
-	Bundle extras;
+/* loaded from: classes.dex */
+public class UpdateService extends Service {
+    static boolean service_work = false;
+    Bundle extras;
+    NotificationManager nm;
 
-	@Override
-	public void onCreate()
-	{
-		super.onCreate();
-		nm = ( NotificationManager ) getSystemService( NOTIFICATION_SERVICE );
-	}
+    @Override // android.app.Service
+    public void onCreate() {
+        super.onCreate();
+        this.nm = (NotificationManager) getSystemService("notification");
+    }
 
-	public int onStartCommand( Intent intent, int flags, int startId )
-	{
-		if( !service_work )
-		{
-			service_work = true;
+    @Override // android.app.Service
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!service_work) {
+            service_work = true;
+            try {
+                this.extras = intent.getExtras();
+                sendNotif();
+                return 2;
+            } catch (Exception e) {
+                return 2;
+            }
+        }
+        return 2;
+    }
 
-			try
-			{
-				extras = intent.getExtras();
-				sendNotif();
-			}
-			catch( Exception ignored )
-			{
-			}
-		}
+    private void sendNotif() {
+        Notification notif = new Notification(R.drawable.ic_launcher, "Update avalible", System.currentTimeMillis());
+        notif.contentView = new RemoteViews(getPackageName(), R.layout.update_notify);
+        Intent browserIntent = new Intent("android.intent.action.VIEW", Uri.parse(this.extras.get("update_url").toString()));
+        PendingIntent pIntent = PendingIntent.getActivity(this, 0, browserIntent, 0);
+        notif.contentIntent = pIntent;
+        notif.flags |= 16;
+        notif.defaults |= 4;
+        notif.defaults |= 2;
+        notif.defaults |= 1;
+        notif.priority |= 1;
+        this.nm.notify(1, notif);
+    }
 
-		return START_NOT_STICKY;
-	}
-
-	private void sendNotif()
-	{
-		Notification notif = new Notification( R.drawable.launcher_update, "UPDATE", System.currentTimeMillis() );
-		notif.contentView = new RemoteViews( getPackageName(), R.layout.update_notify );
-
-		Intent browserIntent = new Intent( Intent.ACTION_VIEW, Uri.parse( extras.get( "url" ).toString() ) );
-
-		notif.contentIntent = PendingIntent.getActivity( this, 0, browserIntent, PendingIntent.FLAG_IMMUTABLE );
-		notif.flags |= Notification.FLAG_AUTO_CANCEL;
-		notif.defaults |= Notification.DEFAULT_LIGHTS; // LED
-		notif.defaults |= Notification.DEFAULT_VIBRATE; // Vibration
-		notif.defaults |= Notification.DEFAULT_SOUND; // Sound
-		notif.priority |= Notification.PRIORITY_HIGH;
-
-		nm.notify( 1, notif );
-	}
-
-	public IBinder onBind( Intent intent )
-	{
-		return null;
-	}
+    @Override // android.app.Service
+    public IBinder onBind(Intent arg0) {
+        return null;
+    }
 }
