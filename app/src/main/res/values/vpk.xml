@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="vpk_name" translatable="false">extras_dir.vpk</string>
-	<string name="vpk_checksum" translatable="false">011eeeaf5c47c3fa31ddd3443ca156b5a6c3a766</string>
+	<string name="vpk_checksum" translatable="false">b1b6fa9d4f2e438d8575abc8588c9468ee13f3d8</string>
 </resources>
