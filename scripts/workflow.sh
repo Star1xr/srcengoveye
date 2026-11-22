@@ -50,7 +50,13 @@ scripts/build-vpk.sh
 mkdir -p $HOME/.android
 cp debug.keystore $HOME/.android
 
-export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}
+# Gradle 8.3 / AGP 8.1 need Java 17. Prefer it when installed, because some
+# images export a newer JAVA_HOME that Gradle 8.3 cannot parse.
+if [ -d /usr/lib/jvm/java-17-openjdk-amd64 ]; then
+	export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+else
+	export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}
+fi
 export ANDROID_HOME=${ANDROID_HOME:-$(pwd)/android-sdk}
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 

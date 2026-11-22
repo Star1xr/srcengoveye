@@ -34,7 +34,18 @@ jobs:
         cd srcsdk
         git submodule init && git submodule update
         cd ../
+
+        # ubuntu-latest may default JAVA_HOME to a JDK that Gradle 8.3 cannot
+        # parse (e.g. Java 25 / class file major version 69). AGP 8.1 needs 17.
+        export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
         DEPLOY_BRANCH=srceng-old-port COMMIT=$(git rev-parse HEAD) scripts/workflow.sh
+
+    - name: Upload APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: srceng-debug-apk
+        path: bin/srceng-debug.apk
+        if-no-files-found: error
 
     - name: Upload files
       shell: bash
