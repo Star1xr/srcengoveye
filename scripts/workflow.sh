@@ -25,6 +25,8 @@ generate_resources()
 	echo '<resources>' >> $RES
 	echo '<string name="current_commit" translatable="false">'$COMMIT'</string>' >> $RES
 	echo '<string name="update_url" translatable="false"></string>' >> $RES
+	echo '<string name="deploy_branch" translatable="false">'$DEPLOY_BRANCH'</string>' >> $RES
+	echo '<string name="last_commit" translatable="false">'$COMMIT'</string>' >> $RES
 	echo '</resources>' >> $RES
 }
 
