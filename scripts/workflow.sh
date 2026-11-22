@@ -1,6 +1,11 @@
 #!/bin/bash
 
-export NDK_HOME=$(pwd)/ndk-binaries PATH=$PATH:$(pwd)/ndk-binaries LIBPATH=$(pwd)/libs/armeabi-v7a NDK_TOOLCHAIN_VERSION=4.9
+set -e
+
+export NDK_HOME=$(pwd)/ndk-binaries
+export PATH=$PATH:$(pwd)/ndk-binaries
+export LIBPATH=$(pwd)/libs/armeabi-v7a
+export NDK_TOOLCHAIN_VERSION=4.9
 
 build()
 {
@@ -11,29 +16,46 @@ build()
 	cd $PW
 }
 
-RES=res/values/build_info.xml
+RES=app/src/main/res/values/build_info.xml
 generate_resources()
 {
 	echo '<?xml version="1.0" encoding="utf-8"?>' > $RES
 	echo '<resources>' >> $RES
-	echo '<string name="last_commit">'$COMMIT'</string>' >> $RES
-	echo '<string name="deploy_branch">'$DEPLOY_BRANCH'</string>' >> $RES
+	echo '<string name="current_commit" translatable="false">'$COMMIT'</string>' >> $RES
+	echo '<string name="update_url" translatable="false"></string>' >> $RES
 	echo '</resources>' >> $RES
 }
 
-build jni/src/tierhook libtierhook.so
+if [ -d jni/src/tierhook ]; then
+	build jni/src/tierhook libtierhook.so
+fi
 
-cd srcsdk/
-build main libmain.so
-build gl4es libRegal.so
-build vinterface_wrapper/client libclient.so
-build vinterface_wrapper/server libserver.so
-cd ../
+if [ -d srcsdk ]; then
+	cd srcsdk/
+	build main libmain.so
+	build gl4es libRegal.so
+	build vinterface_wrapper/client libclient.so
+	build vinterface_wrapper/server libserver.so
+	cd ../
+fi
 
 generate_resources
 
-mkdir $HOME/.android
+# Rebuild extras_dir.vpk from scripts/vpk so the APK always ships the current
+# GamepadUI resources, and refresh the checksum used for on-device extraction.
+scripts/build-vpk.sh
+
+mkdir -p $HOME/.android
 cp debug.keystore $HOME/.android
-JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64/ ANDROID_HOME=android-sdk/ ant debug || exit 1
+
+export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}
+export ANDROID_HOME=${ANDROID_HOME:-$(pwd)/android-sdk}
+export ANDROID_SDK_ROOT=$ANDROID_HOME
+
+chmod +x gradlew
+./gradlew assembleDebug --no-daemon || exit 1
+
+mkdir -p bin
+cp app/build/outputs/apk/debug/app-debug.apk bin/srceng-debug.apk
 
 echo -n $COMMIT > version

@@ -1,0 +1,64 @@
+plugins {
+	id 'com.android.application'
+}
+
+android {
+	lintOptions {
+		disable 'ExpiredTargetSdkVersion'
+	}
+
+	namespace 'com.valvesoftware.source'
+	compileSdk 29
+
+	packagingOptions {
+		jniLibs {
+			useLegacyPackaging true
+		}
+	}
+
+	project.ext.set("archivesBaseName", "srceng")
+
+	defaultConfig {
+		applicationId "com.valvesoftware.source"
+		minSdk 24
+		targetSdk 29
+		versionCode 1
+		versionName "1.12"
+	}
+
+	sourceSets {
+		main {
+			// The engine build drops its shared libraries here (libs/<abi>/*.so).
+			jniLibs.srcDirs = [ '../libs' ]
+		}
+		debug {
+			java.srcDirs = [ 'src/main/java', 'src/build-debug/java' ]
+		}
+		release {
+			java.srcDirs = [ 'src/main/java', 'src/build-release/java' ]
+		}
+	}
+
+	buildTypes {
+		debug {
+			minifyEnabled false
+			shrinkResources false
+			debuggable true
+			proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+		}
+		release {
+			minifyEnabled false
+			shrinkResources false
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+		}
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_1_8
+		targetCompatibility JavaVersion.VERSION_1_8
+	}
+}
+
+dependencies {
+	implementation 'androidx.appcompat:appcompat:1.3.1'
+}

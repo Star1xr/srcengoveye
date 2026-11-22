@@ -1,4 +1,5 @@
 #!/bin/bash
-
-export ANDROID_HOME=/home/jusic/android-sdk
-ant debug
+set -e
+cd "$(dirname "$0")/.."
+chmod +x gradlew
+./gradlew assembleDebug

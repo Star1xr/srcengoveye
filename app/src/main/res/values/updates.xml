@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mod_name" translatable="false">Source Engine</string>
+
+	<!-- Keep the launcher defaults as they were before the Gradle migration. -->
+	<string name="default_commandline_arguments" translatable="false">-console</string>
+	<string name="default_gamedir" translatable="false">/sdcard/srceng</string>
+	<string name="default_env" translatable="false">LIBGL_USEVBO=0</string>
+
+	<string name="launcher_icon_description" translatable="false">Source Engine</string>
+	<string name="srceng_version" translatable="false">1.12</string>
+</resources>

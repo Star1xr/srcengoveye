@@ -1,3 +1,10 @@
-gen/
+.gradle/
+build/
+app/build/
+local.properties
+libs/
 bin/
+gen/
 *.o
+.idea/
+*.iml
