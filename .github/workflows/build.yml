@@ -10,34 +10,76 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
+      SDK_CMDTOOLS: commandlinetools-linux-11076708_latest
+      SDK_PACKAGES: platforms;android-29 build-tools;33.0.1
+
     steps:
     - uses: actions/checkout@v4
+
+    # ---- Android SDK: downloaded once, restored from cache afterwards --------
+    - name: Cache Android SDK
+      id: sdk-cache
+      uses: actions/cache@v4
+      with:
+        path: android-sdk
+        key: android-sdk-${{ env.SDK_CMDTOOLS }}-${{ env.SDK_PACKAGES }}
+
+    - name: Install Android SDK
+      if: steps.sdk-cache.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p "$ANDROID_HOME/cmdline-tools"
+        curl -sSL -o cmdtools.zip "https://dl.google.com/android/repository/$SDK_CMDTOOLS.zip"
+        unzip -q cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+        mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+        rm -f cmdtools.zip
+        SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        yes | "$SDKM" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+        "$SDKM" --sdk_root="$ANDROID_HOME" $SDK_PACKAGES > /dev/null
+
+    # ---- Gradle: dependencies + build cache ---------------------------------
+    - name: Cache Gradle
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-${{ hashFiles('**/*.gradle', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+        restore-keys: gradle-
+
+    # ---- Native libraries (srcsdk): rebuilt only when upstream changes -------
+    # The key is the upstream commit of srcsdk and ndk-binaries, so as long as
+    # neither moved, libs/ comes straight from the cache and the clone, the
+    # submodule download and the whole C++ build are skipped. Bump NATIVE_REV
+    # to force a rebuild.
+    - name: Resolve native cache key
+      id: native-key
+      env:
+        NATIVE_REV: v1
+      run: |
+        A=$(git ls-remote https://github.com/nillerusr/srcsdk HEAD | cut -f1)
+        B=$(git ls-remote https://gitlab.com/LostGamer/ndk-binaries HEAD | cut -f1)
+        echo "key=native-$NATIVE_REV-$A-$B" >> "$GITHUB_OUTPUT"
+
+    - name: Cache native libraries
+      id: native-cache
+      uses: actions/cache@v4
+      with:
+        path: libs
+        key: ${{ steps.native-key.outputs.key }}
+
+    - name: Fetch native sources
+      if: steps.native-cache.outputs.cache-hit != 'true'
+      run: |
+        git clone --depth 1 https://gitlab.com/LostGamer/ndk-binaries &
+        git clone --depth 1 --recurse-submodules --shallow-submodules --jobs 8 https://github.com/nillerusr/srcsdk &
+        wait
+
+    # ---- Build ---------------------------------------------------------------
     - name: Build
       run: |
-        sudo apt-get update
-        sudo apt install -y make openjdk-17-jdk unzip python3-requests python3-pip
-        sudo pip3 install websocket-client
-
-        git clone --depth 1 https://gitlab.com/LostGamer/ndk-binaries
-        git clone --depth 1 https://github.com/nillerusr/srcsdk
-
-        # The Gradle build needs a current Android SDK; the old ant SDK only
-        # ships build-tools 21.
-        export ANDROID_HOME=$PWD/android-sdk
-        mkdir -p $ANDROID_HOME/cmdline-tools
-        curl -sSL -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-        unzip -q cmdtools.zip -d $ANDROID_HOME/cmdline-tools
-        mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
-        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null
-        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platforms;android-29" "build-tools;33.0.1" "platform-tools" > /dev/null
-
-        cd srcsdk
-        git submodule init && git submodule update
-        cd ../
-
-        # ubuntu-latest may default JAVA_HOME to a JDK that Gradle 8.3 cannot
-        # parse (e.g. Java 25 / class file major version 69). AGP 8.1 needs 17.
-        export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
         DEPLOY_BRANCH=srceng-old-port COMMIT=$(git rev-parse HEAD) scripts/workflow.sh
 
     - name: Upload APK artifact
@@ -53,5 +95,6 @@ jobs:
         DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
         GH_TOKEN: ${{ secrets.API_GITHUB_TOKEN }}
       run: |
+        pip3 install -q requests websocket-client 2>/dev/null || pip3 install -q --break-system-packages requests websocket-client
         DEPLOY_BRANCH=srceng-old-port scripts/upload-to-github.sh bin/srceng-debug.apk version
         CHANNEL_ID=801092155090927626 python3 scripts/send-to-discord.py "Commits history: https://github.com/nillerusr/srceng-android/commits/con-wrappers\nBuild: https://github.com/nillerusr/srceng-deploy/\nBuild finished at: $(date +%Y-%m-%d-%H:%M)"

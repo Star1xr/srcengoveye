@@ -52,18 +52,19 @@ scripts/build-vpk.sh
 mkdir -p $HOME/.android
 cp debug.keystore $HOME/.android
 
-# Gradle 8.3 / AGP 8.1 need Java 17. Prefer it when installed, because some
-# images export a newer JAVA_HOME that Gradle 8.3 cannot parse.
-if [ -d /usr/lib/jvm/java-17-openjdk-amd64 ]; then
+# Gradle 8.3 / AGP 8.1 need Java 17. Prefer the runner's preinstalled JDK 17
+# (JAVA_HOME_17_X64), because some images export a newer JAVA_HOME that
+# Gradle 8.3 cannot parse.
+if [ -n "${JAVA_HOME_17_X64:-}" ] && [ -d "$JAVA_HOME_17_X64" ]; then
+	export JAVA_HOME=$JAVA_HOME_17_X64
+elif [ -d /usr/lib/jvm/java-17-openjdk-amd64 ]; then
 	export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-else
-	export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}
 fi
 export ANDROID_HOME=${ANDROID_HOME:-$(pwd)/android-sdk}
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 
 chmod +x gradlew
-./gradlew assembleDebug --no-daemon || exit 1
+./gradlew assembleDebug --no-daemon --build-cache --parallel || exit 1
 
 mkdir -p bin
 cp app/build/outputs/apk/debug/app-debug.apk bin/srceng-debug.apk
