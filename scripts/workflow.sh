@@ -7,6 +7,8 @@ export PATH=$PATH:$(pwd)/ndk-binaries
 export LIBPATH=$(pwd)/libs/armeabi-v7a
 export NDK_TOOLCHAIN_VERSION=4.9
 
+mkdir -p $LIBPATH
+
 build()
 {
 	PW=$(pwd)

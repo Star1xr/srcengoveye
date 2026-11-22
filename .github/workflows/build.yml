@@ -15,11 +15,22 @@ jobs:
     - name: Build
       run: |
         sudo apt-get update
-        sudo apt install -y make openjdk-17-jdk python3-requests python3-pip
+        sudo apt install -y make openjdk-17-jdk unzip python3-requests python3-pip
         sudo pip3 install websocket-client
+
         git clone --depth 1 https://gitlab.com/LostGamer/ndk-binaries
-        git clone --depth 1 https://gitlab.com/LostGamer/android-sdk
         git clone --depth 1 https://github.com/nillerusr/srcsdk
+
+        # The Gradle build needs a current Android SDK; the old ant SDK only
+        # ships build-tools 21.
+        export ANDROID_HOME=$PWD/android-sdk
+        mkdir -p $ANDROID_HOME/cmdline-tools
+        curl -sSL -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+        unzip -q cmdtools.zip -d $ANDROID_HOME/cmdline-tools
+        mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platforms;android-29" "build-tools;33.0.1" "platform-tools" > /dev/null
+
         cd srcsdk
         git submodule init && git submodule update
         cd ../
