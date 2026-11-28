@@ -7,17 +7,17 @@
 		"Logo.OffsetY.InGame"					"340"
 	
 		"Buttons.OffsetX"						"85"
-		"Buttons.OffsetY.MainMenu"				"95"
-		"Buttons.OffsetY.InGame"				"70"
-		"Buttons.Space"							"6"
+		"Buttons.OffsetY.MainMenu"				"75"
+		"Buttons.OffsetY.InGame"				"60"
+		"Buttons.Space"							"5"
 	
 		"Button.Width.Out"						"260"
 		"Button.Width.Over"					"260"
 		"Button.Width.Pressed"					"260"
 
-		"Button.Height.Out"					"30"
-		"Button.Height.Over"				"36"
-		"Button.Height.Pressed"				"36"
+		"Button.Height.Out"					"27"
+		"Button.Height.Over"				"32"
+		"Button.Height.Pressed"				"32"
 
 		"FooterButtons.OffsetX"					"64"
 		"FooterButtons.OffsetY"					"48"
@@ -88,7 +88,7 @@
 			"settings"
 			{
 				"name"			"Alte DIN 1451 Mittelschrift"
-				"tall"			"25"
+				"tall"			"22"
 				"weight"		"400"
 				"antialias"		"1"
 			}
@@ -99,7 +99,7 @@
 			"settings"
 			{
 				"name"			"Alte DIN 1451 Mittelschrift"
-				"tall"			"25"
+				"tall"			"22"
 				"weight"		"600"
 				"antialias"		"1"
 			}
