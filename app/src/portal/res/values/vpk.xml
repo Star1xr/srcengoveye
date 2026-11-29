@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="vpk_name" translatable="false">extras_dir.vpk</string>
+	<string name="vpk_checksum" translatable="false">f1550d9bbc572d6f208ffb6425ae23e0777746c9</string>
+</resources>
