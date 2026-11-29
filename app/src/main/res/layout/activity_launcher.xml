@@ -3,190 +3,203 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="#FF252525">
+	android:background="#FF171717">
 
+	<!-- Header -->
 	<LinearLayout
 		android:id="@+id/header"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_alignParentTop="true"
-		android:layout_gravity="center"
-		android:background="#FF3A3A3A"
-		android:gravity="center"
-		android:paddingLeft="10dp">
+		android:background="#FF202020"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:padding="14dp">
 
 		<include
-			android:layout_width="48dp"
-			android:layout_height="48dp"
+			android:layout_width="52dp"
+			android:layout_height="52dp"
 			layout="@layout/logo" />
 
-		<TextView
-			android:id="@+id/header_text"
-			android:layout_width="match_parent"
+		<LinearLayout
+			android:layout_width="0dp"
 			android:layout_height="wrap_content"
-			android:text="@string/srceng_app_name"
-			android:textColor="#FFFFFF"
-			android:textSize="25sp" />
+			android:layout_weight="1"
+			android:layout_marginLeft="14dp"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/header_text"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/srceng_app_name"
+				android:textColor="#FFFFFF"
+				android:textSize="26sp"
+				android:textStyle="bold" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/launcher_subtitle"
+				android:textColor="@color/hl_color"
+				android:textSize="12sp"
+				android:letterSpacing="0.12" />
+		</LinearLayout>
 	</LinearLayout>
 
+	<View
+		android:id="@+id/header_line"
+		android:layout_width="match_parent"
+		android:layout_height="2dp"
+		android:layout_below="@id/header"
+		android:background="@color/hl_color" />
+
+	<!-- Footer -->
 	<LinearLayout
 		android:id="@+id/footer"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_alignParentBottom="true"
-		android:background="#FF3A3A3A"
-		android:orientation="horizontal">
+		android:background="#FF202020"
+		android:orientation="horizontal"
+		android:padding="12dp">
 
 		<Button
 			android:id="@+id/button_about"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
+			android:layout_width="0dp"
+			android:layout_height="52dp"
 			android:layout_weight="1"
+			android:layout_marginRight="6dp"
+			android:background="@drawable/btn_secondary"
 			android:text="@string/srceng_launcher_about_title"
 			android:textColor="#FFFFFF" />
 
 		<Button
 			android:id="@+id/button_launch"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_weight="1"
+			android:layout_width="0dp"
+			android:layout_height="52dp"
+			android:layout_weight="2"
+			android:layout_marginLeft="6dp"
+			android:background="@drawable/btn_primary"
 			android:text="@string/srceng_launcher_launch"
-			android:textColor="#FFFFFF" />
+			android:textColor="#FF111111"
+			android:textStyle="bold" />
 	</LinearLayout>
 
-	<LinearLayout
-		android:layout_width="fill_parent"
-		android:layout_height="fill_parent"
-		android:layout_above="@+id/footer"
-		android:layout_below="@+id/header"
-		android:layout_gravity="center"
-		android:paddingTop="5dp"
-		android:paddingBottom="5dp">
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:layout_above="@id/footer"
+		android:layout_below="@id/header_line"
+		android:fillViewport="true">
 
 		<LinearLayout
-			android:layout_width="fill_parent"
-			android:layout_height="fill_parent"
-			android:background="#FF353535"
+			android:id="@+id/body"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
 			android:orientation="vertical"
-			android:paddingLeft="10dp"
-			android:paddingTop="10dp"
-			android:paddingRight="10dp"
-			android:paddingBottom="10dp">
+			android:padding="14dp">
+
+			<!-- Features -->
+			<TextView
+				style="@style/LauncherSection"
+				android:text="@string/launcher_section_features" />
 
 			<LinearLayout
-				android:layout_width="fill_parent"
-				android:layout_height="fill_parent"
-				android:background="#FF212121"
+				android:id="@+id/features_container"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:background="@drawable/card_bg"
 				android:orientation="vertical"
-				android:paddingLeft="10dp"
-				android:paddingTop="10dp"
-				android:paddingRight="10dp"
-				android:paddingBottom="10dp">
+				android:paddingTop="4dp"
+				android:paddingBottom="4dp" />
 
-				<ScrollView
-					android:layout_width="fill_parent"
-					android:layout_height="fill_parent"
-					android:fillViewport="true">
+			<!-- Game -->
+			<TextView
+				style="@style/LauncherSection"
+				android:text="@string/launcher_section_game" />
 
-					<LinearLayout
-						android:id="@+id/body"
-						android:layout_width="fill_parent"
-						android:layout_height="wrap_content"
-						android:background="#FF313131"
-						android:orientation="vertical">
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:background="@drawable/card_bg"
+				android:orientation="vertical"
+				android:padding="12dp">
 
-						<!-- Command line args -->
-						<TextView
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="5dp"
-							android:layout_marginRight="5dp"
-							android:text="@string/srceng_launcher_command_args"
-							android:textAppearance="?android:attr/textAppearanceMedium" />
-						<EditText
-							android:id="@+id/edit_cmdline"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="3dp"
-							android:layout_marginRight="3dp"
-							android:layout_marginTop="5dp"
-							android:layout_marginBottom="5dp"
-							android:backgroundTint="@color/hl_color"
-							android:inputType="text"
-							android:maxLines="1"
-							android:text="@string/default_commandline_arguments"
-							android:autofillHints=""
-							tools:ignore="LabelFor" />
-
-						<!-- Environment variables -->
-						<TextView
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="5dp"
-							android:layout_marginRight="5dp"
-							android:text="@string/srceng_launcher_env"
-							android:textAppearance="?android:attr/textAppearanceMedium" />
-						<EditText
-							android:id="@+id/edit_env"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="3dp"
-							android:layout_marginRight="3dp"
-							android:layout_marginTop="5dp"
-							android:layout_marginBottom="5dp"
-							android:backgroundTint="@color/hl_color"
-							android:inputType="text"
-							android:maxLines="1"
-							android:text="@string/default_env"
-							android:autofillHints=""
-							tools:ignore="LabelFor" />
-
-						<!-- Game resources -->
-						<TextView
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="5dp"
-							android:layout_marginRight="5dp"
-							android:text="@string/srceng_launcher_game_path"
-							android:textAppearance="?android:attr/textAppearanceMedium" />
-						<EditText
-							android:id="@+id/edit_gamepath"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="3dp"
-							android:layout_marginRight="3dp"
-							android:layout_marginTop="5dp"
-							android:layout_marginBottom="5dp"
-							android:backgroundTint="@color/hl_color"
-							android:inputType="text"
-							android:maxLines="1"
-							android:text="@string/default_gamedir"
-							android:autofillHints=""
-							tools:ignore="LabelFor" />
-						<Button
-							android:id="@+id/button_gamedir"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:layout_marginLeft="3dp"
-							android:layout_marginRight="3dp"
-							android:layout_marginTop="5dp"
-							android:layout_marginBottom="5dp"
-							android:text="@string/srceng_launcher_set_game_path"
-							android:textColor="#FFFFFF" />
-
-						<TextView
-							android:id="@+id/internal_debug_build_warning"
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:layout_gravity="center_horizontal"
-							android:layout_marginLeft="7dp"
-							android:layout_marginRight="7dp"
-							android:visibility="gone"
-							android:text="@string/internal_debug_build_warning"
-							android:textAppearance="?android:attr/textAppearanceMedium" />
-					</LinearLayout>
-				</ScrollView>
+				<TextView
+					style="@style/LauncherLabel"
+					android:text="@string/srceng_launcher_game_path" />
+				<EditText
+					android:id="@+id/edit_gamepath"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:backgroundTint="@color/hl_color"
+					android:inputType="text"
+					android:maxLines="1"
+					android:text="@string/default_gamedir"
+					android:autofillHints=""
+					tools:ignore="LabelFor" />
+				<Button
+					android:id="@+id/button_gamedir"
+					android:layout_width="match_parent"
+					android:layout_height="46dp"
+					android:layout_marginTop="8dp"
+					android:background="@drawable/btn_secondary"
+					android:text="@string/srceng_launcher_set_game_path"
+					android:textColor="#FFFFFF" />
 			</LinearLayout>
+
+			<!-- Advanced -->
+			<TextView
+				style="@style/LauncherSection"
+				android:text="@string/launcher_section_advanced" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:background="@drawable/card_bg"
+				android:orientation="vertical"
+				android:padding="12dp">
+
+				<TextView
+					style="@style/LauncherLabel"
+					android:text="@string/srceng_launcher_command_args" />
+				<EditText
+					android:id="@+id/edit_cmdline"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:backgroundTint="@color/hl_color"
+					android:inputType="text"
+					android:maxLines="1"
+					android:text="@string/default_commandline_arguments"
+					android:autofillHints=""
+					tools:ignore="LabelFor" />
+
+				<TextView
+					style="@style/LauncherLabel"
+					android:layout_marginTop="12dp"
+					android:text="@string/srceng_launcher_env" />
+				<EditText
+					android:id="@+id/edit_env"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:backgroundTint="@color/hl_color"
+					android:inputType="text"
+					android:maxLines="1"
+					android:text="@string/default_env"
+					android:autofillHints=""
+					tools:ignore="LabelFor" />
+			</LinearLayout>
+
+			<TextView
+				android:id="@+id/internal_debug_build_warning"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_margin="8dp"
+				android:visibility="gone"
+				android:text="@string/internal_debug_build_warning"
+				android:textAppearance="?android:attr/textAppearanceMedium" />
 		</LinearLayout>
-	</LinearLayout>
+	</ScrollView>
 </RelativeLayout>

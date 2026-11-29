@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<string name="srceng_app_name">Source Engine</string>
+	<string name="srceng_app_name">Half-Life 2</string>
 
 	<string name="srceng_launcher_about">About</string>
 	<string name="srceng_launcher_about_title">About</string>
-	<string name="srceng_launcher_about_text">\nThanks to nillerusr and jusic for port\nvalve for source engine\n\nNot for commercial use!\nContact Us: unknownandlost11@gmail.com\n\nDonate: https://new.donatepay.ru/@nillerusr\nBTC(Bitcoin): bc1qnjq92jj9uqjtafcx2zvnwd48q89hgtd6w8a6na\nXMR(Monero): 48iXvX61MU24m5VGc77rXQYKmoww3dZh6hn7mEwDaLVTfGhyBKq2teoPpeBq6xvqj4itsGh6EzNTzBty6ZDDevApCFNpsJg</string>
+	<string name="srceng_launcher_about_text">Half-Life 2 for Android\n\nSource Engine Android port:\n• nillerusr\n• jusic\n\nMerged episodes, GamepadUI port, MangoHud overlay, Bink intro video and 20th Anniversary support:\n• Star1xr\n\nSource code:\nhttps://github.com/Star1xr/sourceeng-advanced\n\nValve for the Source Engine\nGamepadUI by Joshua Ashton (HL2-GamepadUI)\nMangoHud by flightlessmango\n\nNot for commercial use!</string>
+	<string name="launcher_subtitle">SOURCE ENGINE FOR ANDROID</string>
+	<string name="launcher_section_features">FEATURES</string>
+	<string name="launcher_section_game">GAME</string>
+	<string name="launcher_section_advanced">ADVANCED</string>
+	<string name="opt_merged_title">Merged episodes</string>
+	<string name="opt_merged_info">Half-Life 2, Episode One and Episode Two in a single menu. You can switch between the games without restarting. Turn it off to start only the game in the selected directory (-nomerged).</string>
+	<string name="opt_gamepadui_title">GamepadUI</string>
+	<string name="opt_gamepadui_info">A modern, controller and touch friendly main menu (port of Steam Deck GamepadUI) instead of the classic Half-Life 2 menu (-gamepadui).</string>
+	<string name="opt_mangohud_title">MangoHud</string>
+	<string name="opt_mangohud_info">Shows an FPS, frame time and system stats overlay while you play (-mangohud).</string>
+	<string name="info_close">OK</string>
 	<string name="srceng_launcher_launch">Launch</string>
 	<string name="srceng_launcher_set">SET</string>
 	<string name="srceng_launcher_ok">OK</string>
