@@ -2,5 +2,12 @@
 <resources>
 	<color name="hl_color">#F79A10</color>
 	<color name="spin_color">#3F3F3F</color>
+	<!-- launcher theme (the portal flavor overrides these) -->
+	<color name="theme_bg">#FF171717</color>
+	<color name="theme_header">#FF202020</color>
+	<color name="theme_card">#FF262626</color>
+	<color name="theme_stroke">#FF3A3A3A</color>
+	<color name="theme_button">#FF333333</color>
+	<color name="theme_button_stroke">#FF4A4A4A</color>
+	<color name="theme_on_accent">#FF111111</color>
 </resources>
-
