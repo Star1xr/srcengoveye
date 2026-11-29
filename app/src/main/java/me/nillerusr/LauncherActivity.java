@@ -183,9 +183,7 @@ public class LauncherActivity extends Activity {
         }
         cmdArgs.setText(stripManagedFlags(savedArgv));
         LinearLayout features = (LinearLayout) findViewById(R.id.features_container);
-        if (getResources().getBoolean(R.bool.show_merged_toggle)) {
-            addToggle(features, R.string.opt_merged_title, R.string.opt_merged_info, OPT_MERGED, true, true);
-        }
+        addToggle(features, R.string.opt_merged_title, R.string.opt_merged_info, OPT_MERGED, true, true);
         addToggle(features, R.string.opt_gamepadui_title, R.string.opt_gamepadui_info, OPT_GAMEPADUI, false, true);
         addToggle(features, R.string.opt_mangohud_title, R.string.opt_mangohud_info, OPT_MANGOHUD, false, false);
         GamePath.setText(this.mPref.getString("gamepath", getDefaultDir() + "/srceng"));
@@ -230,7 +228,7 @@ public class LauncherActivity extends Activity {
     // Final command line: what the user typed + the flags of the toggles
     String buildArgv() {
         String argv = stripManagedFlags(cmdArgs.getText().toString());
-        if (getResources().getBoolean(R.bool.show_merged_toggle) && !this.mPref.getBoolean(OPT_MERGED, true)) {
+        if (!this.mPref.getBoolean(OPT_MERGED, true)) {
             argv += " -nomerged";
         }
         argv += this.mPref.getBoolean(OPT_GAMEPADUI, false) ? " -gamepadui" : " -nogamepadui";

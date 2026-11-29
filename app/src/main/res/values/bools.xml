@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-	<!-- the portal flavor has no merged episodes -->
-	<bool name="show_merged_toggle">true</bool>
-</resources>
