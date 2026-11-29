@@ -26,19 +26,6 @@ android {
 		versionName "1.17.25"
 	}
 
-	// hl2: the normal build. portal: same engine libraries, Portal launcher (own package, name, blue theme, -game portal)
-	flavorDimensions "game"
-	productFlavors {
-		hl2 {
-			dimension "game"
-		}
-		portal {
-			dimension "game"
-			applicationIdSuffix ".portal"
-			versionNameSuffix "-portal"
-		}
-	}
-
 	sourceSets {
 		main {
 			// The engine build drops its shared libraries here (libs/<abi>/*.so).
