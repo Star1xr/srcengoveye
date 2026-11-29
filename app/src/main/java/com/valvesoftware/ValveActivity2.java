@@ -69,7 +69,7 @@ public class ValveActivity2 {
         String gamepath = mPref.getString("gamepath", LauncherActivity.getDefaultDir() + "/srceng");
         String gamedir = intent.getStringExtra("gamedir");
         if (gamedir == null || gamedir.isEmpty()) {
-            gamedir = "hl2";
+            gamedir = context.getString(R.string.default_game);
         }
         if (isModGameinfoExists(gamepath + "/" + gamedir)) {
             return findGameinfo(gamepath);
@@ -87,12 +87,13 @@ public class ValveActivity2 {
         String customVPK = intent.getStringExtra("vpk");
         Log.v("SRCAPK", "argv=" + argv);
         if (gamedir == null || gamedir.isEmpty()) {
-            gamedir = "hl2";
+            gamedir = context.getString(R.string.default_game);
         }
         if (argv == null || argv.isEmpty()) {
             argv = mPref.getString("argv", context.getString(R.string.default_commandline_arguments));
         }
-        String argv2 = "-game " + gamedir + " " + argv;
+        // an explicit "-game" in the command line (Portal flavor: -game portal) wins; the engine uses the first one
+        String argv2 = (" " + argv + " ").contains(" -game ") ? argv : "-game " + gamedir + " " + argv;
         if (gamelibdir != null && !gamelibdir.isEmpty()) {
             setenv("APP_MOD_LIB", gamelibdir, 1);
         }

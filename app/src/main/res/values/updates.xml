@@ -4,6 +4,7 @@
 
 	<!-- Keep the launcher defaults as they were before the Gradle migration. -->
 	<string name="default_commandline_arguments" translatable="false">-console</string>
+	<string name="default_game" translatable="false">hl2</string>
 	<string name="default_gamedir" translatable="false">/sdcard/srceng</string>
 	<string name="default_env" translatable="false">LIBGL_USEVBO=0</string>
 
