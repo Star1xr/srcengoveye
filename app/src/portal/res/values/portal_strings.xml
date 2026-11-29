@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="srceng_app_name">Portal</string>
+	<string name="mod_name" translatable="false">Portal</string>
+	<string name="launcher_icon_description" translatable="false">Portal</string>
+	<string name="default_commandline_arguments" translatable="false">-console -game portal</string>
+	<string name="default_gamedir" translatable="false">/sdcard/srceng</string>
+	<string name="launcher_subtitle">SOURCE ENGINE FOR ANDROID</string>
+</resources>
