@@ -64,13 +64,22 @@ public class ValveActivity2 {
         return false;
     }
 
+    // No game directory requested: use hl2_complete (Half-Life 2 Anniversary, all three
+    // episodes) when it is installed, otherwise the classic hl2 directory.
+    static String resolveGameDir(String gamepath, String gamedir) {
+        if (gamedir != null && !gamedir.isEmpty()) {
+            return gamedir;
+        }
+        if (isModGameinfoExists(gamepath + "/hl2_complete")) {
+            return "hl2_complete";
+        }
+        return "hl2";
+    }
+
     public static int preInit(Context context, Intent intent) {
         mPref = context.getSharedPreferences("mod", 0);
         String gamepath = mPref.getString("gamepath", LauncherActivity.getDefaultDir() + "/srceng");
-        String gamedir = intent.getStringExtra("gamedir");
-        if (gamedir == null || gamedir.isEmpty()) {
-            gamedir = "hl2";
-        }
+        String gamedir = resolveGameDir(gamepath, intent.getStringExtra("gamedir"));
         if (isModGameinfoExists(gamepath + "/" + gamedir)) {
             return findGameinfo(gamepath);
         }
@@ -86,9 +95,7 @@ public class ValveActivity2 {
         String gamelibdir = intent.getStringExtra("gamelibdir");
         String customVPK = intent.getStringExtra("vpk");
         Log.v("SRCAPK", "argv=" + argv);
-        if (gamedir == null || gamedir.isEmpty()) {
-            gamedir = "hl2";
-        }
+        gamedir = resolveGameDir(gamepath, gamedir);
         if (argv == null || argv.isEmpty()) {
             argv = mPref.getString("argv", context.getString(R.string.default_commandline_arguments));
         }

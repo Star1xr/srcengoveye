@@ -43,7 +43,6 @@ public class LauncherActivity extends Activity {
     public SharedPreferences mPref;
 
     // Launcher toggles -> engine command line flags
-    static final String OPT_MERGED = "opt_merged";
     static final String OPT_GAMEPADUI = "opt_gamepadui";
     static final String OPT_MANGOHUD = "opt_mangohud";
     static final String[] MANAGED_FLAGS = { "-nomerged", "-gamepadui", "-nogamepadui", "-mangohud" };
@@ -178,12 +177,10 @@ public class LauncherActivity extends Activity {
             SharedPreferences.Editor e = this.mPref.edit();
             e.putBoolean(OPT_MANGOHUD, hasFlag(savedArgv, "-mangohud"));
             e.putBoolean(OPT_GAMEPADUI, hasFlag(savedArgv, "-gamepadui"));
-            e.putBoolean(OPT_MERGED, !hasFlag(savedArgv, "-nomerged"));
             e.commit();
         }
         cmdArgs.setText(stripManagedFlags(savedArgv));
         LinearLayout features = (LinearLayout) findViewById(R.id.features_container);
-        addToggle(features, R.string.opt_merged_title, R.string.opt_merged_info, OPT_MERGED, true, true);
         addToggle(features, R.string.opt_gamepadui_title, R.string.opt_gamepadui_info, OPT_GAMEPADUI, false, true);
         addToggle(features, R.string.opt_mangohud_title, R.string.opt_mangohud_info, OPT_MANGOHUD, false, false);
         GamePath.setText(this.mPref.getString("gamepath", getDefaultDir() + "/srceng"));
@@ -228,9 +225,6 @@ public class LauncherActivity extends Activity {
     // Final command line: what the user typed + the flags of the toggles
     String buildArgv() {
         String argv = stripManagedFlags(cmdArgs.getText().toString());
-        if (!this.mPref.getBoolean(OPT_MERGED, true)) {
-            argv += " -nomerged";
-        }
         argv += this.mPref.getBoolean(OPT_GAMEPADUI, false) ? " -gamepadui" : " -nogamepadui";
         if (this.mPref.getBoolean(OPT_MANGOHUD, false)) {
             argv += " -mangohud";
