@@ -80,6 +80,7 @@ public class ValveActivity2 {
         mPref = context.getSharedPreferences("mod", 0);
         String gamepath = mPref.getString("gamepath", LauncherActivity.getDefaultDir() + "/srceng");
         String gamedir = resolveGameDir(gamepath, intent.getStringExtra("gamedir"));
+        Log.v("SRCAPK", "gamepath=" + gamepath + " gamedir=" + gamedir);
         if (isModGameinfoExists(gamepath + "/" + gamedir)) {
             return findGameinfo(gamepath);
         }

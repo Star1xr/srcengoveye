@@ -20,8 +20,10 @@ class SDLMain implements Runnable {
             Log.v("SDL", "modify thread properties failed " + e.toString());
         }
         Log.v("SDL", "Running main function " + function + " from library " + library);
-        SDLActivity.nativeRunMain(library, function, arguments);
-        Log.v("SDL", "Finished main function");
+        long startedAt = android.os.SystemClock.elapsedRealtime();
+        int result = SDLActivity.nativeRunMain(library, function, arguments);
+        long elapsed = android.os.SystemClock.elapsedRealtime() - startedAt;
+        Log.v("SDL", "Finished main function (ret=" + result + ", " + elapsed + " ms)");
         if (SDLActivity.mSingleton != null && !SDLActivity.mSingleton.isFinishing()) {
             SDLActivity.mSDLThread = null;
             SDLActivity.mSingleton.finish();
