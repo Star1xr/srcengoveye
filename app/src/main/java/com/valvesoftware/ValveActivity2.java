@@ -101,6 +101,12 @@ public class ValveActivity2 {
             argv = mPref.getString("argv", context.getString(R.string.default_commandline_arguments));
         }
         String argv2 = "-game " + gamedir + " " + argv;
+        // Always keep a fresh engine console log in the game files. Without
+        // -condebug the engine never writes console.log, which makes startup
+        // crashes impossible to diagnose after the process is killed.
+        if (!argv2.contains("-condebug")) {
+            argv2 += " -condebug -conclearlog";
+        }
         if (gamelibdir != null && !gamelibdir.isEmpty()) {
             setenv("APP_MOD_LIB", gamelibdir, 1);
         }
